@@ -84,10 +84,9 @@ class CreatedClass(ProblemObjectBase):
 
         # get number of visible devices
         n_devices_total = len(jax.devices("cpu"))
-
         all_devices = jax.devices("cpu")
 
-        user_selected_n_devices=self.input_reader.processors
+        user_selected_n_devices=int(self.input_reader.processors)
 
         if user_selected_n_devices > n_devices_total:
             print(f"User selected {user_selected_n_devices} devices, but only {n_devices_total} are available. The code is constrained to see a maximum of 8 devices. Using all available devices.")
@@ -95,7 +94,7 @@ class CreatedClass(ProblemObjectBase):
 
         used_devices = all_devices[:min(n_devices_total, user_selected_n_devices)]
 
-        n_devices = len(used_devices)
+        n_devices = len(jax.devices("cpu"))#len(used_devices)
 
         n_particles = population.shape[0]
         # define some array splitting logic
@@ -122,6 +121,7 @@ class CreatedClass(ProblemObjectBase):
 
         # create a pmap with the number of devices
         # pmap over devices; broadcast data (in_axes=None)
+        #print("Using devices: ",used_devices)
         p_shard_loss = jax.pmap(shard_loss, in_axes=(0),devices=used_devices)
         shard_losses = p_shard_loss(population_sharded)   
 

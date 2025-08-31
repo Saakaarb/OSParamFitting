@@ -102,7 +102,7 @@ class FitParamsNODE:
 
         self.input_reader = input_reader
 
-        self.optimizer_name = 'adam'
+        self.optimizer_name = 'lbfgs'
 
         self.n_iters_grad = self.input_reader.n_iters_grad 
         self.constants = {}

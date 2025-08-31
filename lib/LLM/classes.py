@@ -186,6 +186,8 @@ class OpenAI_model(LLMBase):
         with open(self.reference_file_paths[0],"r") as f:
             output_sample_content=f.read()
 
+        #print(f"Output sample content: {output_sample_content}")
+
         response= self.client.responses.create(
                     model="gpt-4.1",
                     instructions=self.dev_instr,
