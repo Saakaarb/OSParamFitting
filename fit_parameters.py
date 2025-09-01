@@ -67,6 +67,7 @@ def run_driver(session_dir: Path,input_reader: XMLReader):
         dev_instr_filename=dev_instr_filename,
         role="code_writer"
     )
+    #print("Skipping code generation")
     code_model.generate_system(path_to_eq_system, output_filename)
 
     # Run the fitting process

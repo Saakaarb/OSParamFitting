@@ -251,20 +251,18 @@ class FitParamsNODE:
         compute_gradients : Method to compute gradients
         """
 
-        iter_write_freq = 1
+        
         self.loss_history = []
         self.best_loss=np.inf
         self.best_result=None
-        #TODO add gradient clipping
-        print("TODO: Add gradient clipping")
-        print("Note: L.R parameters and choice is currently hardcoded")
-
         
 
         #self.optimizer = optax.adam(self.learning_rate)
         if self.optimizer_name == 'lbfgs':
             self.optimizer = optax.lbfgs()
+            iter_write_freq = 1
         elif self.optimizer_name == 'adam':
+            iter_write_freq = 100
             self.learning_rate = optax.exponential_decay(
             init_value=self.input_reader.init_value_lr,
             transition_steps=self.input_reader.transition_steps_lr,
