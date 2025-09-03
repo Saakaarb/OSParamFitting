@@ -60,9 +60,13 @@ class LLMBase():
 
         return self._check_generated_files(output_file_path)
 
-    def check_model_output_inputcheck(self,output_file_path: Path,num_iterations: int=1)-> None:
+    def check_model_output_inputcheck(self,output_file_path: Path,num_iterations: int=1)-> int:
 
         return self._check_model_output_inputcheck(output_file_path,num_iterations)
+
+    def fix_generated_files(self,input_xml_path: Path, user_model_path: Path, model_report_path: Path)-> str:
+
+        return self._fix_generated_files(input_xml_path, user_model_path, model_report_path)
 
 class OpenAI_model(LLMBase):
     """
@@ -95,7 +99,7 @@ class OpenAI_model(LLMBase):
         Initialize the OpenAI_model instance with configuration and API setup.
 
         Args:
-            input_file_path (Path): Path to the input XML configuration file
+            input_file_path (Path): Path to the input file
             reference_file_paths (list[Path]): List of reference files for context
             api_key_string (str): Environment variable name containing the OpenAI API key
             dev_instr_filename (Path): Path to developer instructions file
@@ -258,7 +262,7 @@ class OpenAI_model(LLMBase):
 
         print("Finished checking user input")
 
-    def _check_model_output_inputcheck(self,output_file_path: Path,num_iterations: int=1)-> None:
+    def _check_model_output_inputcheck(self,output_file_path: Path,num_iterations: int=1)-> int:
         """
         Check and refine model output through iterative validation using GPT-4.1.
 
@@ -275,6 +279,9 @@ class OpenAI_model(LLMBase):
         2. Reading the current model output
         3. Running multiple refinement iterations (if specified)
         4. Writing the final refined output to the output file
+
+        Returns:
+            num_crit_error (int): Number of critical errors in the output
         """
         print("Checking model report.....")
 
@@ -300,10 +307,16 @@ class OpenAI_model(LLMBase):
                         )
             model_writeout_content=response.output_text
 
+        # retrieve number of critical errors in output text
+
+        num_crit_error = int(model_writeout_content.split("Number of critical errors:")[1].split("\n")[0])
+
         with open(output_file_path,"w") as f:
 
             f.write(response.output_text)
             f.close()
+
+        return num_crit_error
 
     def _generate_user_model(self,input_file_path: Path,input_sample_path: Path,user_model_sample_path: Path,user_model_path: Path)-> None:
         """
@@ -365,3 +378,53 @@ class OpenAI_model(LLMBase):
             f.close()
 
         print("Finished generating user model skeleton")
+
+    def _fix_generated_files(self,input_xml_path: Path, user_model_path: Path, model_report_path: Path)-> str:
+        """
+        Fix generated files using OpenAI's GPT-4.1 model.
+        """
+        print("Fixing user inputs....")
+        self._set_developer_instructions()
+        with open(input_xml_path, "r") as f:
+            xml_content = f.read()
+
+        with open(user_model_path, "r") as f:
+            user_model_content = f.read()
+
+        with open(model_report_path, "r") as f:
+            model_report_content = f.read()
+        
+        
+        response= self.client.responses.create(
+                    model="gpt-4.1",
+                    instructions=self.dev_instr,
+                    input= [{
+                            "role":"user",
+                            "content":[
+                                {"type": "input_text",
+                                  "text":f"Based on reported issues in the report, fix the user input XML and the user model code. Here is the report: {model_report_content}, here is the user input XML: {xml_content}, and here is the user model code: {user_model_content}"},
+                    ],
+                    }],
+                    )
+    
+        print(response.output_text)
+        # remove existing files
+        if os.path.exists(input_xml_path):
+            os.remove(input_xml_path)
+        if os.path.exists(user_model_path):
+            os.remove(user_model_path)
+
+        # split the response by "\n-------\n"
+
+        corrected_xml, corrected_user_model, changes_summary= response.output_text.split("\n-------\n")
+
+        # write new files
+        with open(input_xml_path, "w") as f:
+            f.write(corrected_xml)
+        with open(user_model_path, "w") as f:
+            f.write(corrected_user_model)
+
+        print("Finished fixing user inputs")
+        print("Summary of changes made: ", changes_summary)
+
+        return changes_summary

@@ -375,8 +375,8 @@ def fit_equation_system(input_reader: XMLReader, y0: jnp.ndarray, t_eval: np.nda
         log_file.write("-" * 50 + "\n\n")
 
     best_position,best_cost = optimize_function(fit_obj_PSO, input_reader, log_path)
-    #best_position = np.array([ 0.7956967,  -0.94389137,  0.40205439,  0.07414582,  0.06598413,  0.90996431])
-    #best_cost = 1.3549E-01
+    #best_position = np.array([-0.24508706, 0.94942056, -0.70394018, 0.12047634, 0.33453615]) #np.array([ 0.7956967,  -0.94389137,  0.40205439,  0.07414582,  0.06598413,  0.90996431])
+    #best_cost = 0.11048933791804379
 
     unscaled_best_position = fit_obj_PSO.unscale_design_point(best_position)
     print("Best Position from PSO:", unscaled_best_position)

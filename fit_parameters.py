@@ -70,6 +70,7 @@ def run_driver(session_dir: Path,input_reader: XMLReader):
     #print("Skipping code generation")
     code_model.generate_system(path_to_eq_system, output_filename)
 
+
     # Run the fitting process
     print("Launching fitting process...")
     generated_dir = session_path / "generated"
