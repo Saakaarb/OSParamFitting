@@ -3,7 +3,7 @@ import numpy as np
 # Key: 
 # Nts: number of time steps in dataset
 # Ny: number of state variables defined in the user_input.xml file
-# N_col: number of columns in dataset (including time) 
+# N_col: number of columns in dataset provided (including the first columna as time) 
 
 def user_defined_system(t: float, y: np.ndarray, trainable_parameters: dict, fixed_parameters: dict, dataset: np.ndarray, t_eval: np.ndarray):
 
@@ -43,7 +43,7 @@ def _compute_loss_problem(solution_time: np.ndarray, solution: np.ndarray, datas
         # Arguments:
         # solution_time: time (np.ndarray of size [Nts])
         # solution: state vector (np.ndarray of size [Nts,Ny])
-        # dataset: dataset (np.ndarray of size [Nts,N_col])
+        # dataset: dataset (np.ndarray of size [Nts,N_col-1])
         # trainable_parameters: dictionary of trainable parameters. keys identical to the names in the user_input.xml file
         # fixed_parameters: dictionary of fixed parameters. keys identical to the names in the user_input.xml file
 
@@ -71,7 +71,7 @@ def writeout_description(solution_time: np.ndarray, solution: np.ndarray, datase
         # Arguments:
         # solution_time: time (np.ndarray of size [Nts])
         # solution: state vector (np.ndarray of size [Nts,Ny])
-        # dataset: dataset (np.ndarray of size [Nts,N_col])
+        # dataset: dataset (np.ndarray of size [Nts,N_col-1])
         # trainable_parameters: dictionary of trainable parameters. keys identical to the names in the user_input.xml file
         # fixed_parameters: dictionary of fixed parameters. keys identical to the names in the user_input.xml file
         # Change the size of writeout_array as per your requirement

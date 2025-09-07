@@ -72,9 +72,9 @@ def check_input(session_dir: Path,input_reader: XMLReader):
     if not os.path.isdir(session_dir / input_reader.generated_dirname):
         print(f"Generated directory {session_dir / input_reader.generated_dirname} does not exist, making it...")
         os.makedirs(session_dir / input_reader.generated_dirname)
-    if not os.path.isdir(session_dir / input_reader.output_dirname / "inputs"):
-        print(f"Output directory {session_dir / input_reader.output_dirname / 'inputs'} does not exist, making it...")
-        os.makedirs(session_dir / input_reader.output_dirname / "inputs")
+    if not os.path.isdir(session_dir / input_reader.output_dirname):
+        print(f"Output directory {session_dir / input_reader.output_dirname} does not exist, making it...")
+        os.makedirs(session_dir / input_reader.output_dirname)
 
     # define some paths to files
     session_path = Path(session_dir)

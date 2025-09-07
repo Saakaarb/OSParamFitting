@@ -283,7 +283,7 @@ class OpenAI_model(LLMBase):
         Returns:
             num_crit_error (int): Number of critical errors in the output
         """
-        print("Checking model report.....")
+        print("Refining model report.....")
 
         self._set_developer_instructions()
 
@@ -292,7 +292,7 @@ class OpenAI_model(LLMBase):
         
         
         for i_iter in range(num_iterations):
-            print(f"Checking user uploads: Iteration {i_iter+1} of {num_iterations}")
+            print(f"     Refining model report: Iteration {i_iter+1} of {num_iterations}")
             
             response= self.client.responses.create(
                         model="gpt-4.1",
@@ -425,6 +425,8 @@ class OpenAI_model(LLMBase):
             f.write(corrected_user_model)
 
         print("Finished fixing user inputs")
-        print("Summary of changes made: ", changes_summary)
-
+        print("Summary of changes made: ")
+        print("########################## ")
+        print(changes_summary)
+        print("#########################")
         return changes_summary

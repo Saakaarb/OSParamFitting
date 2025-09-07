@@ -108,36 +108,43 @@ class CreatedClass(ProblemObjectBase):
         population_sharded = population.reshape(n_devices, local_n_particles, *population.shape[1:])
 
         # define a shard loss function
-        @jax.jit
-        def shard_loss(shard_population: jax.Array)-> jax.Array:
-            losses = jnp.zeros(local_n_particles)
-            for i in range(shard_population.shape[0]):
-                loss = self._compute_loss(shard_population[i])
+        #def shard_loss(shard_population: jax.Array)-> jax.Array:
+            #losses = jnp.zeros(local_n_particles)
+            #for i in range(shard_population.shape[0]):
+            #    loss = self._compute_loss(shard_population[i])
                 
                 # JAX-compatible way to handle NaN/Inf values
-                loss = jnp.where(jnp.logical_or(jnp.isnan(loss), jnp.isinf(loss)), 1e10, loss)
-                losses = losses.at[i].set(loss)
-            return losses
+            #    loss = jnp.where(jnp.logical_or(jnp.isnan(loss), jnp.isinf(loss)), 1e10, loss)
+            #    losses = losses.at[i].set(loss)
+        #    losses = jax.vmap(self._compute_loss)(shard_population)  # vectorized over the shard
+        #    losses = jnp.where(jnp.isfinite(losses), losses, 1e10)     # sanitize NaN/Inf
+        #    return losses
 
         # create a pmap with the number of devices
         # pmap over devices; broadcast data (in_axes=None)
         #print("Using devices: ",used_devices)
-        p_shard_loss = jax.pmap(shard_loss, in_axes=(0),devices=used_devices)
-        shard_losses = p_shard_loss(population_sharded)   
+        #p_shard_loss = jax.pmap(shard_loss, in_axes=(0),devices=used_devices)
+        #shard_losses = p_shard_loss(population_sharded)   
 
         # flatten back and drop padding
+        #losses = shard_losses.reshape(-1)[:n_particles]
+
+        if not hasattr(self, "_p_shard_loss") or getattr(self, "_p_shard_loss_axis", None) != n_devices:
+
+            # Define once; use vmap to avoid Python loops/unrolling.
+            def shard_loss(shard_population: jax.Array) -> jax.Array:
+                # shard_population: [local_n_particles, d]
+                losses = jax.vmap(self._compute_loss)(shard_population)  # vectorized over the shard
+                losses = jnp.where(jnp.isfinite(losses), losses, 1e10)     # sanitize NaN/Inf
+                return losses  # shape: [local_n_particles]
+
+            # Create pmapped callable and cache it on self
+            self._p_shard_loss = jax.pmap(shard_loss, in_axes=0, devices=used_devices)
+            self._p_shard_loss_axis = n_devices
+
+        # --- run pmapped compute ---
+        shard_losses = self._p_shard_loss(population_sharded)  # [n_devices, local_n_particles]
         losses = shard_losses.reshape(-1)[:n_particles]
-
-
-        # TODO replace with jax pmap
-        #losses = jax.pmap(self._compute_loss, in_axes=(0,))(population)
-        #losses = jax.pmap(self._compute_loss, in_axes=(0,))(population)
-        # for i in range(population.shape[0]):
-        #     loss = self._compute_loss(population[i])
-            
-        #     if np.isnan(loss) or np.isinf(loss):
-        #         loss=1e10
-        #     losses.append(loss)
         
         return np.array(losses)
 

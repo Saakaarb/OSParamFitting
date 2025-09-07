@@ -39,7 +39,7 @@ def create_user_model(session_dir: Path,input_reader: XMLReader):
     if not os.path.isdir(session_dir / input_reader.generated_dirname):
         print(f"Generated directory {session_dir / input_reader.generated_dirname} does not exist, making it...")
         os.makedirs(session_dir / input_reader.generated_dirname)
-    if not os.path.isdir(session_dir / input_reader.output_dirname / "inputs"):
+    if not os.path.isdir(session_dir / input_reader.output_dirname ):
         print(f"Output directory {session_dir / input_reader.output_dirname } does not exist, making it...")
         os.makedirs(session_dir / input_reader.output_dirname)
 
@@ -63,7 +63,7 @@ def create_user_model(session_dir: Path,input_reader: XMLReader):
         dev_instr_filename=dev_instr_filename,
         role="user_model_generator"
     )
-    print("Generating user model....")
+    
     user_model_generator.generate_user_model(path_to_input,path_to_user_input_sample,path_to_user_model_sample,path_to_user_model)
     print(f"Written user model skeleton to {path_to_user_model} using {path_to_input},\
            now you can write the python code for the user model in the file")
