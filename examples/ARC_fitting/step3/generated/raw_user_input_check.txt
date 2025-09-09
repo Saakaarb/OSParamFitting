@@ -1,0 +1,13 @@
+Critical Errors
+
+None detected
+
+Warnings
+
+- All trainable parameters with wide ranges (A1, A2, h1, h2) are already set to logscale, which is appropriate for their min/max values. However, for parameters m2 and n2 (range 1 to 5), logscale is not necessary—the setting is not harmful here, but linear scaling would also suffice.
+- In `_compute_loss_problem`, `loss3` is set to 500 if the end state is out of bounds, which can create a sharp penalty in the loss landscape and potentially lead to optimization instability. Consider use of a smoother penalty, e.g., a quadratic or soft penalty, to help gradients.
+- In `user_defined_system`, the code uses `np.abs(h1*dc1_dt)` and potentially adds `np.abs(h2*dc2_dt)` if `T > 500`. Depending on the physical model, the use of `np.abs` can lead to non-differentiable points at zero, which may hinder gradient-based optimization. If the differentiation at these points is important, consider if a differentiable approximation is suitable.
+- In `user_defined_system`, all parameters and input variables are used explicitly. However, if future changes expand the fixed or trainable parameter set, remember to include all of them, or the logic may become inconsistent.
+- The value of the fixed parameter `kb` is `1.38E-23`, which is reasonable (Boltzmann constant), but double-check the units throughout your code to ensure consistency, especially in exponentials.
+
+Number of critical errors: 0
