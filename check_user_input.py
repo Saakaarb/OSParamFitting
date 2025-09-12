@@ -23,12 +23,13 @@ def generate_model_report(path_to_output,path_to_output_check_model_output,input
     input_check_model.check_generated_files(path_to_output)
 
     # this generates raw_user_input_check.txt file with the errors in the user input xml and model code
-    print("Finished first check of user input") 
-
+    
 
     # check generated model report
     num_crit_error = output_check_model.check_model_output_inputcheck(path_to_output_check_model_output,num_iterations=num_iterations_output_check)
     
+    print("Finished first check of user input") 
+    input("Press Enter to continue...")
 
     return num_crit_error
 
@@ -140,6 +141,7 @@ def check_input(session_dir: Path,input_reader: XMLReader):
             
             num_crit_error = generate_model_report(path_to_output,path_to_output_check_model_output,input_check_model,output_check_model,num_iterations_output_check)
 
+            
             if num_crit_error == 0:
                 print("No critical errors found in generated model report")
                 

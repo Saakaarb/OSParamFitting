@@ -197,7 +197,23 @@ To adapt this workflow for your own ODE system:
 
 # API Documentation
 
+For detailed API reference and documentation, visit: [https://saakaarb.github.io/OSParamFitting/](https://saakaarb.github.io/OSParamFitting/)
+
 # Best Practices
 
 
 # Citation
+
+If you use OSParamFitting in your research, please cite:
+
+```bibtex
+@misc{bhatnagar2025agentic,
+  title={An Agentic AI Workflow to Simplify Parameter Estimation of Complex Differential Equation Systems},
+  author={Saakaar Bhatnagar},
+  year={2025},
+  eprint={2509.07283},
+  archivePrefix={arXiv},
+  primaryClass={cs.CE},
+  url={https://arxiv.org/abs/2509.07283}
+}
+```
